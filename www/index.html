@@ -1,1 +1,269 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-reduce="0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0c1d">
+  <meta name="description" content="Prism Pour: a premium water sort puzzle with thousands of solvable levels. Works offline.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Prism Pour">
+  <title>Prism Pour</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="app">
 
+  <!-- HOME -->
+  <section class="screen active" id="screen-home" aria-label="Home">
+    <div class="home-hero">
+      <div class="logo" aria-hidden="true">
+        <span class="mini t1"></span><span class="mini t2"></span><span class="mini t3"></span><span class="mini t4"></span>
+      </div>
+      <h1>Prism Pour</h1>
+      <p class="tagline">Pour, match and sort the light.</p>
+    </div>
+    <div class="chips">
+      <div class="chip"><span class="coin-dot" aria-hidden="true"></span><b id="home-coins">10</b> coins</div>
+      <div class="chip">Level <b id="home-level">1</b><span class="muted"> / 3000</span></div>
+    </div>
+    <div class="home-menu">
+      <button class="btn primary big" id="btn-continue" data-action="continue" hidden>Continue</button>
+      <button class="btn primary big" data-action="play">Play level <span id="home-level-2">1</span></button>
+      <div class="menu-grid">
+        <button class="btn card-btn" data-action="levels">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span>Levels</span>
+        </button>
+        <button class="btn card-btn" data-action="daily">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Daily<small id="daily-status">Ready</small></span>
+        </button>
+        <button class="btn card-btn" data-action="achievements">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+          <span>Achievements</span>
+        </button>
+        <button class="btn card-btn" data-action="stats">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <span>Statistics</span>
+        </button>
+        <button class="btn card-btn" data-action="settings">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+          <span>Settings</span>
+        </button>
+        <button class="btn card-btn" data-action="howto">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 4h7a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H4zM20 4h-7a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h8z"/></svg>
+          <span>How to play</span>
+        </button>
+        <button class="btn card-btn" data-action="about">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+          <span>About</span>
+        </button>
+      </div>
+      <button class="btn ghost" id="btn-install" data-action="install" hidden>Install app</button>
+    </div>
+  </section>
+
+  <!-- LEVEL SELECT -->
+  <section class="screen" id="screen-levels" aria-label="Level select">
+    <header class="page-head">
+      <button class="icon-btn" data-action="home" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2>Levels</h2>
+      <span class="spacer"></span>
+    </header>
+    <div class="seg" id="diff-tabs" role="tablist" aria-label="Difficulty"></div>
+    <div class="range-row">
+      <label for="range-select">Range</label>
+      <select id="range-select" class="select"></select>
+    </div>
+    <div class="level-grid" id="level-grid"></div>
+    <p class="muted small center">Clear a level to unlock the next one. Best move counts appear under each number.</p>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="screen-game" aria-label="Game">
+    <header class="hud">
+      <button class="icon-btn" data-action="pause" aria-label="Pause"><svg viewBox="0 0 24 24" class="fill"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <div class="hud-title">
+        <div id="hud-title">Level 1</div>
+        <div id="hud-sub" class="muted">Easy</div>
+      </div>
+      <div class="hud-stat"><div id="hud-moves">0</div><small>moves</small></div>
+      <div class="hud-stat" id="hud-timer-wrap" hidden><div id="hud-timer">0:00</div><small>time</small></div>
+    </header>
+    <main class="board-wrap" id="board-wrap">
+      <canvas id="board" aria-label="Puzzle board. Tap a glass to select it, then tap another glass to pour."></canvas>
+      <div class="tutorial" id="tutorial" hidden>
+        <p id="tutorial-text"></p>
+        <button class="btn ghost small" data-action="skip-tutorial">Skip tutorial</button>
+      </div>
+      <div class="loader" id="loader" hidden><div class="spinner"></div><p id="loader-text">Mixing colours…</p></div>
+    </main>
+    <footer class="actions">
+      <button class="action" id="btn-undo" data-action="undo" aria-label="Undo last move">
+        <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo</span>
+      </button>
+      <button class="action" id="btn-restart" data-action="restart" aria-label="Restart level">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Restart</span>
+      </button>
+      <button class="action" id="btn-hint" data-action="hint" aria-label="Show a hint">
+        <svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>Hint <small id="hint-cost">3◉</small></span>
+      </button>
+      <button class="action" id="btn-shuffle" data-action="shuffle" aria-label="Shuffle glass order">
+        <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Shuffle</span>
+      </button>
+      <button class="action" id="btn-extra" data-action="extra" aria-label="Add one extra empty glass to this level">
+        <svg viewBox="0 0 24 24"><path d="M9 3h6M9 3v6l-4 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-4-10V3"/><path d="M12 13v5M9.5 15.5h5"/></svg><span>Glass <small id="extra-cost">20◉</small></span>
+      </button>
+      <button class="action" id="btn-skip" data-action="skip" aria-label="Skip this level for coins">
+        <svg viewBox="0 0 24 24"><path d="M5 5l8 7-8 7zM14 5l8 7-8 7z"/></svg><span>Skip <small id="skip-cost">50◉</small></span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- ACHIEVEMENTS -->
+  <section class="screen" id="screen-achievements" aria-label="Achievements">
+    <header class="page-head">
+      <button class="icon-btn" data-action="home" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2>Achievements</h2><span class="spacer"></span>
+    </header>
+    <p class="muted center" id="ach-summary"></p>
+    <div class="ach-list" id="ach-list"></div>
+  </section>
+
+  <!-- STATS -->
+  <section class="screen" id="screen-stats" aria-label="Statistics">
+    <header class="page-head">
+      <button class="icon-btn" data-action="home" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2>Statistics</h2><span class="spacer"></span>
+    </header>
+    <div class="stat-grid" id="stat-grid"></div>
+    <h3 class="section-title">Best move records</h3>
+    <div class="records" id="records"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="screen-settings" aria-label="Settings">
+    <header class="page-head">
+      <button class="icon-btn" data-action="home" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2>Settings</h2><span class="spacer"></span>
+    </header>
+    <div class="settings">
+      <div class="set-group">
+        <h3>Appearance</h3>
+        <div class="row between">
+          <span>Theme</span>
+          <div class="seg small" id="theme-seg">
+            <button data-action="theme" data-value="dark">Dark</button>
+            <button data-action="theme" data-value="light">Light</button>
+            <button data-action="theme" data-value="system">System</button>
+          </div>
+        </div>
+        <label class="row between toggle-row"><span>Colour patterns<small class="muted">Shapes on each colour for colour-blind play</small></span><input type="checkbox" id="set-patterns"></label>
+        <label class="row between toggle-row"><span>Reduced motion<small class="muted">Shorter, calmer animations</small></span><input type="checkbox" id="set-reduce"></label>
+      </div>
+      <div class="set-group">
+        <h3>Sound</h3>
+        <label class="row slider-row"><span>Music</span><input type="range" min="0" max="1" step="0.05" id="set-music" aria-label="Music volume"><output id="out-music"></output></label>
+        <label class="row slider-row"><span>Sound effects</span><input type="range" min="0" max="1" step="0.05" id="set-sfx" aria-label="Sound effects volume"><output id="out-sfx"></output></label>
+        <label class="row between toggle-row"><span>Vibration<small class="muted">Where supported by the device</small></span><input type="checkbox" id="set-vibe"></label>
+      </div>
+      <div class="set-group">
+        <h3>Gameplay</h3>
+        <label class="row between toggle-row"><span>Show timer<small class="muted">Off by default; moves are the main score</small></span><input type="checkbox" id="set-timer"></label>
+        <button class="btn card-btn wide" data-action="replay-tutorial">Replay tutorial</button>
+      </div>
+      <div class="set-group">
+        <h3>App</h3>
+        <button class="btn card-btn wide" id="btn-install-2" data-action="install" hidden>Install Prism Pour</button>
+        <p class="muted small" id="offline-status">Checking offline readiness…</p>
+        <button class="btn danger wide" data-action="reset">Reset all progress</button>
+      </div>
+      <p class="muted small center">Prism Pour · v1.0.0 · All levels are generated and verified on your device. No account, no tracking.</p>
+    </div>
+  </section>
+
+  <!-- HOW TO -->
+  <section class="screen" id="screen-howto" aria-label="How to play">
+    <header class="page-head">
+      <button class="icon-btn" data-action="home" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2>How to play</h2><span class="spacer"></span>
+    </header>
+    <ol class="howto">
+      <li><b>Tap a glass</b> to lift it, then tap another glass (or drag) to pour.</li>
+      <li><b>Pour onto matching colours only,</b> or into an empty glass.</li>
+      <li><b>Each glass holds 4 layers.</b> A full glass of one colour is complete.</li>
+      <li><b>Sort every colour</b> into its own glass to clear the level.</li>
+      <li><b>Stuck?</b> Undo is unlimited. Hints cost coins and are earned by playing.</li>
+    </ol>
+    <button class="btn primary big" data-action="replay-tutorial">Start the guided tutorial</button>
+  </section>
+
+  <section class="screen" id="screen-about" aria-label="About">
+    <header class="page-head">
+      <button class="icon-btn" data-action="home" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2>About</h2><span class="spacer"></span>
+    </header>
+    <div class="about">
+      <p class="about-title">Prism Pour</p>
+      <p class="muted">Version 1.0.0</p>
+      <p>Created by <b>Raheem Khan</b>.</p>
+      <p class="muted">3000 levels, all generated and checked on your device. No account, no tracking, no ads.</p>
+      <a class="btn primary big" href="mailto:edunexae@gmail.com?subject=Prism%20Pour%20feedback&amp;body=Type%20of%20feedback%20%28Bug%20%2F%20Suggestion%20%2F%20Level%20problem%20%2F%20Other%29%3A%0A%0ALevel%20number%20%28optional%29%3A%0A%0APhone%20model%20%28optional%29%3A%0A%0AWhat%20happened%2C%20or%20what%20would%20you%20change%3F%20%28required%29%3A%0A%0AYour%20name%20or%20contact%20%28optional%29%3A%0A">Send feedback</a>
+      <p class="muted small">Feedback opens an email to the creator from your mail app.</p>
+    </div>
+  </section>
+</div>
+
+<!-- OVERLAYS -->
+<div class="overlay" id="ov-pause" hidden role="dialog" aria-modal="true" aria-labelledby="ov-pause-title">
+  <div class="sheet">
+    <h2 id="ov-pause-title">Paused</h2>
+    <p class="muted">Your progress is saved automatically.</p>
+    <button class="btn primary big" data-action="resume">Resume</button>
+    <button class="btn card-btn wide" data-action="restart-confirm">Restart level</button>
+    <button class="btn card-btn wide" data-action="quit">Back to menu</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-win" hidden role="dialog" aria-modal="true" aria-labelledby="win-title">
+  <div class="sheet win">
+    <div class="trophy" aria-hidden="true">🏆</div>
+    <h2 id="win-title">Level cleared</h2>
+    <div class="stars" id="win-stars" aria-label="Stars"><span>★</span><span>★</span><span>★</span></div>
+    <div class="win-stats">
+      <div><b id="win-moves">0</b><small>moves</small></div>
+      <div><b id="win-par">0</b><small>par</small></div>
+      <div><b id="win-time">0:00</b><small>time</small></div>
+    </div>
+    <div class="reward" id="win-reward"><span class="coin-dot" aria-hidden="true"></span> +<span id="win-coins">0</span> coins</div>
+    <div class="ach-list small" id="win-ach"></div>
+    <div class="win-actions">
+      <button class="btn primary big" data-action="next" id="btn-next">Next level</button>
+      <div class="row">
+        <button class="btn card-btn" data-action="replay">Replay</button>
+        <button class="btn card-btn" data-action="home">Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="sheet">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p class="muted" id="confirm-text"></p>
+    <div class="row">
+      <button class="btn card-btn" data-action="confirm-no">Cancel</button>
+      <button class="btn primary" data-action="confirm-yes" id="confirm-yes">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
