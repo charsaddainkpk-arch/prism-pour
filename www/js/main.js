@@ -10,16 +10,14 @@ import { ACHIEVEMENTS } from './achievements.js';
 import { PALETTE } from './palette.js';
 import { initAds, showRewardedAd } from './admob.js';
 
-const HINT_COST_EARLY = 3;
-const HINT_COST_MID = 5;
-const HINT_COST_LATE = 10;
+const HINT_COST_STANDARD = 10;
+const HINT_COST_ADVANCED = 15;
+const REWARDED_COIN_REWARD = 25;
 const TUTORIAL_LEVEL = 1;
 
 function hintCostFor(ref) {
-  if (!ref || ref.kind === 'daily') return HINT_COST_MID;
-  if (ref.n <= 10) return HINT_COST_EARLY;
-  if (ref.n <= 50) return HINT_COST_MID;
-  return HINT_COST_LATE;
+  if (!ref || ref.kind === 'daily' || ref.n <= 50) return HINT_COST_STANDARD;
+  return HINT_COST_ADVANCED;
 }
 const INVALID_MSG = {
   'empty-source': 'That glass is empty.',
@@ -487,9 +485,8 @@ async function onExtra() {
   }
   if (S().progress.coins < EXTRA_GLASS_COST) {
     audio.play('invalid');
-    toast('Watch a short ad to unlock one extra glass.', 2500);
     if (!await showRewardedAd()) {
-      toast(`An extra glass costs ${EXTRA_GLASS_COST} coins. Clear levels to earn more.`, 3500);
+      toast(`Rewarded ad unavailable. An extra glass costs ${EXTRA_GLASS_COST} coins.`, 3500);
       return;
     }
     if (!g.addExtraGlass()) return;
@@ -522,7 +519,6 @@ async function onSkip() {
   }
   if (S().progress.coins < cost) {
     audio.play('invalid');
-    toast('Watch up to two short ads to earn enough coins to skip.', 3000);
     let earned = 0;
     for (let i = 0; i < 2 && earned < cost; i += 1) {
       if (await showRewardedAd()) {
@@ -532,7 +528,7 @@ async function onSkip() {
       } else break;
     }
     if (S().progress.coins < cost) {
-      toast(`Skipping this level costs ${cost} coins. Clear levels to earn more.`, 3500);
+      toast(`Rewarded ad unavailable. Skipping this level costs ${cost} coins.`, 3500);
       return;
     }
   }
@@ -556,7 +552,6 @@ async function onHint() {
   const hintCost = hintCostFor(g.ref);
   if (S().progress.coins < hintCost) {
     audio.play('invalid');
-    toast('Watch a rewarded ad to get a free hint.', 2500);
     if (await showRewardedAd()) {
       S().progress.coins += hintCost;
       updateHud();
@@ -580,6 +575,18 @@ async function onHint() {
   audio.play('hint');
   if (!mv.solved) toast('Full solution not found in time. This move is legal but may not lead to a win.', 3500);
   saveSession(g);
+}
+
+async function onEarnCoins() {
+  if (!await showRewardedAd()) {
+    toast('Rewarded ad unavailable. Please try again later.', 3500);
+    return;
+  }
+  S().progress.coins += REWARDED_COIN_REWARD;
+  store.scheduleSave(100);
+  renderHome();
+  if (game) updateHud();
+  toast(`+${REWARDED_COIN_REWARD} coins earned.`, 2600);
 }
 
 function onUndo() {
@@ -861,6 +868,9 @@ function handleAction(action, el) {
       break;
     case 'stats':
       show('stats');
+      break;
+    case 'earn-coins':
+      onEarnCoins();
       break;
     case 'settings':
       show('settings');

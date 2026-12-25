@@ -4,10 +4,10 @@ import { DEFAULT_CAP, hashString } from './engine.js';
 export const TOTAL_LEVELS = 3000;
 
 export const DIFFICULTIES = [
-  { id: 'easy', name: 'Easy', from: 1, to: 300, colorBase: 3, step: 100, scrambleBase: 12 },
-  { id: 'medium', name: 'Medium', from: 301, to: 900, colorBase: 5, step: 150, scrambleBase: 30 },
-  { id: 'hard', name: 'Hard', from: 901, to: 1800, colorBase: 8, step: 225, scrambleBase: 50 },
-  { id: 'expert', name: 'Expert', from: 1801, to: TOTAL_LEVELS, colorBase: 11, step: 150, scrambleBase: 70 },
+  { id: 'easy', name: 'Easy', from: 1, to: 300, colorBase: 3, step: 100, scrambleBase: 16 },
+  { id: 'medium', name: 'Medium', from: 301, to: 900, colorBase: 5, step: 150, scrambleBase: 36 },
+  { id: 'hard', name: 'Hard', from: 901, to: 1800, colorBase: 8, step: 225, scrambleBase: 58 },
+  { id: 'expert', name: 'Expert', from: 1801, to: TOTAL_LEVELS, colorBase: 11, step: 150, scrambleBase: 82 },
 ];
 
 export function difficultyOf(n) {
@@ -43,7 +43,7 @@ export function dailyParams(dateStr) {
     colors: 7 + (h % 3), // 7–9 colours
     cap: DEFAULT_CAP,
     empties: 2,
-    scramble: 80,
+    scramble: 90,
     minSolution: 14,
     seed: h,
   };
