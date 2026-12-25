@@ -24,10 +24,16 @@ jobs:
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
           ADMOB_REWARDED_AD_UNIT_ID: ${{ secrets.ADMOB_REWARDED_AD_UNIT_ID }}
         run: |
-          APP_ID="${ADMOB_APP_ID:-ca-app-pub-3940256099942544~3347511713}"
-          REWARDED_ID="${ADMOB_REWARDED_AD_UNIT_ID:-ca-app-pub-3940256099942544/5224354917}"
-          sed -i "s#ca-app-pub-3940256099942544~3347511713#${APP_ID}#g" android/app/src/main/res/values/strings.xml
-          sed -i "s#ca-app-pub-3940256099942544/5224354917#${REWARDED_ID}#g" www/js/admob.js
+          APP_ID="${ADMOB_APP_ID:-ca-app-pub-7268263430622210~3744912960}"
+          REWARDED_ID="${ADMOB_REWARDED_AD_UNIT_ID:-ca-app-pub-7268263430622210/4343678769}"
+          sed -i \
+            -e "s#ca-app-pub-3940256099942544~3347511713#${APP_ID}#g" \
+            -e "s#ca-app-pub-7268263430622210~3744912960#${APP_ID}#g" \
+            android/app/src/main/res/values/strings.xml
+          sed -i \
+            -e "s#ca-app-pub-3940256099942544/5224354917#${REWARDED_ID}#g" \
+            -e "s#ca-app-pub-7268263430622210/4343678769#${REWARDED_ID}#g" \
+            www/js/admob.js
       - name: Sync Capacitor Android
         run: npx cap sync android
       - name: Set up Java 21

@@ -1,6 +1,6 @@
 // Optional native AdMob bridge. The web/PWA build remains ad-free.
-const TEST_REWARDED_ID = 'ca-app-pub-3940256099942544/5224354917';
-const IS_TEST_AD = TEST_REWARDED_ID.startsWith('ca-app-pub-3940256099942544/');
+const REWARDED_AD_UNIT_ID = 'ca-app-pub-7268263430622210/4343678769';
+const IS_TEST_AD = false;
 
 let registeredPlugin = null;
 
@@ -30,7 +30,7 @@ let preparing = null;
 
 async function prepare(AdMob) {
   preparing = AdMob.prepareRewardVideoAd({
-    adId: TEST_REWARDED_ID,
+    adId: REWARDED_AD_UNIT_ID,
     isTesting: IS_TEST_AD,
   }).catch(() => null);
   return preparing;
