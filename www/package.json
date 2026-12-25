@@ -1,1 +1,11 @@
-
+{
+  "name": "prism-pour",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Prism Pour - Prism Pour puzzle game (HTML5, vanilla JS, offline PWA)",
+  "scripts": {
+    "test": "node tests/engine.test.mjs && node tests/progress.test.mjs",
+    "serve": "python3 -m http.server 8080 --bind 0.0.0.0"
+  }
+}
