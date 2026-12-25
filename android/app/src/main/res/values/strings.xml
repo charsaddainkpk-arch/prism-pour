@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Prism Pour</string>
+    <string name="title_activity_main">Prism Pour</string>
+    <string name="package_name">com.khanstudio.prismpour</string>
+    <string name="custom_url_scheme">com.khanstudio.prismpour</string>
+</resources>
