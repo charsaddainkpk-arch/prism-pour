@@ -1,8 +1,19 @@
 // Optional native AdMob bridge. The web/PWA build remains ad-free.
 const TEST_REWARDED_ID = 'ca-app-pub-3940256099942544/5224354917';
 
+let registeredPlugin = null;
+
 function plugin() {
-  return globalThis.Capacitor?.Plugins?.AdMob || null;
+  if (registeredPlugin) return registeredPlugin;
+  const Capacitor = globalThis.Capacitor;
+  if (!Capacitor) return null;
+  // Capacitor 9 exposes native plugins through registerPlugin in the bridge.
+  if (typeof Capacitor.registerPlugin === 'function') {
+    registeredPlugin = Capacitor.registerPlugin('AdMob');
+  } else {
+    registeredPlugin = Capacitor.Plugins?.AdMob || null;
+  }
+  return registeredPlugin;
 }
 
 let ready = false;
