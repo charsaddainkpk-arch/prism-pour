@@ -8,6 +8,7 @@ import { runOffThread } from './worker-client.js';
 import { recordWin, recordPlay, recordHint, recordSkip, skipCostFor, spendCoins, effectiveStreak, EXTRA_GLASS_COST } from './progress.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { PALETTE } from './palette.js';
+import { initAds, showRewardedAd } from './admob.js';
 
 const HINT_COST = 3;
 const TUTORIAL_LEVEL = 1;
@@ -524,8 +525,14 @@ async function onHint() {
   if (!g || g.busy) return;
   if (S().progress.coins < HINT_COST) {
     audio.play('invalid');
-    toast(`A hint costs ${HINT_COST} coins. Clear levels to earn more.`);
-    return;
+    toast('Watch a short test ad to earn hint coins.', 2500);
+    if (await showRewardedAd()) {
+      S().progress.coins += HINT_COST;
+      updateHud();
+    } else {
+      toast(`A hint costs ${HINT_COST} coins. Clear levels to earn more.`, 3500);
+      return;
+    }
   }
   spendCoins(S(), HINT_COST);
   updateHud();
@@ -1037,6 +1044,8 @@ function boot() {
   renderHome();
   show('home');
   registerServiceWorker();
+  // Native Android initializes AdMob; browsers and the PWA safely no-op.
+  initAds();
   // Catch unexpected errors so one failure never freezes the board.
   window.addEventListener('error', (e) => {
     console.error('[prism-pour]', e.error || e.message);
