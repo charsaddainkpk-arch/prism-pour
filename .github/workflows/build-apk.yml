@@ -24,6 +24,15 @@ jobs:
       - name: Install Capacitor dependencies
         run: npm ci
 
+      - name: Configure Google test ads for debug build
+        run: |
+          sed -i \
+            -e "s#ca-app-pub-7268263430622210~3744912960#ca-app-pub-3940256099942544~3347511713#g" \
+            android/app/src/main/res/values/strings.xml
+          sed -i \
+            -e "s#ca-app-pub-7268263430622210/4343678769#ca-app-pub-3940256099942544/5224354917#g" \
+            www/js/admob.js
+
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
