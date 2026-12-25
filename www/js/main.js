@@ -468,7 +468,7 @@ function updateTutorial() {
 }
 
 /** Adds one empty glass to the current level, once per level. */
-function onExtra() {
+async function onExtra() {
   const g = game;
   if (!g || g.busy || g.won) return;
   if (g.extraGlass) {
@@ -477,7 +477,16 @@ function onExtra() {
   }
   if (S().progress.coins < EXTRA_GLASS_COST) {
     audio.play('invalid');
-    toast(`An extra glass costs ${EXTRA_GLASS_COST} coins. Clear levels to earn more.`);
+    toast('Watch a short ad to unlock one extra glass.', 2500);
+    if (!await showRewardedAd()) {
+      toast(`An extra glass costs ${EXTRA_GLASS_COST} coins. Clear levels to earn more.`, 3500);
+      return;
+    }
+    if (!g.addExtraGlass()) return;
+    saveSession(g);
+    audio.play('tube');
+    toast('Extra glass unlocked from a rewarded ad.', 2600);
+    updateHud();
     return;
   }
   spendCoins(S(), EXTRA_GLASS_COST);
@@ -492,8 +501,8 @@ function onExtra() {
   updateHud();
 }
 
-/** Skips the current level for coins. No stars, coins or best record are given for a skipped level. */
-function onSkip() {
+/** Skips the current level for coins or two optional rewarded ads. */
+async function onSkip() {
   const g = game;
   if (!g || g.busy) return;
   const cost = skipCostFor(g.ref);
@@ -503,8 +512,19 @@ function onSkip() {
   }
   if (S().progress.coins < cost) {
     audio.play('invalid');
-    toast(`Skipping this level costs ${cost} coins. Clear levels to earn more.`);
-    return;
+    toast('Watch up to two short ads to earn enough coins to skip.', 3000);
+    let earned = 0;
+    for (let i = 0; i < 2 && earned < cost; i += 1) {
+      if (await showRewardedAd()) {
+        earned += 25;
+        S().progress.coins += 25;
+        updateHud();
+      } else break;
+    }
+    if (S().progress.coins < cost) {
+      toast(`Skipping this level costs ${cost} coins. Clear levels to earn more.`, 3500);
+      return;
+    }
   }
   confirmDialog(`Skip level ${g.ref.n}?`, `It costs ${cost} coins. You won’t get stars, coins or a best record for this level.`, 'Skip', () => {
     if (game !== g) return; // the player moved on while the dialog was open
