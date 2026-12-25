@@ -10,8 +10,17 @@ import { ACHIEVEMENTS } from './achievements.js';
 import { PALETTE } from './palette.js';
 import { initAds, showRewardedAd } from './admob.js';
 
-const HINT_COST = 3;
+const HINT_COST_EARLY = 3;
+const HINT_COST_MID = 5;
+const HINT_COST_LATE = 10;
 const TUTORIAL_LEVEL = 1;
+
+function hintCostFor(ref) {
+  if (!ref || ref.kind === 'daily') return HINT_COST_MID;
+  if (ref.n <= 10) return HINT_COST_EARLY;
+  if (ref.n <= 50) return HINT_COST_MID;
+  return HINT_COST_LATE;
+}
 const INVALID_MSG = {
   'empty-source': 'That glass is empty.',
   full: 'That glass is full.',
@@ -436,6 +445,7 @@ function startTick() {
 
 function updateHud() {
   if (!game) return;
+  const hintCost = hintCostFor(game.ref);
   $('#hud-moves').textContent = game.moves;
   $('#hud-timer').textContent = fmtTime(game.elapsed);
   const busy = game.busy;
@@ -443,8 +453,8 @@ function updateHud() {
   $('#btn-restart').disabled = busy;
   $('#btn-shuffle').disabled = busy;
   $('#btn-hint').disabled = busy;
-  $('#hint-cost').textContent = `${HINT_COST}◉`;
-  $('#btn-hint').classList.toggle('dim', S().progress.coins < HINT_COST);
+  $('#hint-cost').textContent = `${hintCost}◉`;
+  $('#btn-hint').classList.toggle('dim', S().progress.coins < hintCost);
   const skipCost = skipCostFor(game.ref);
   $('#btn-skip').disabled = busy || skipCost === null;
   $('#skip-cost').textContent = skipCost === null ? '—' : `${skipCost}◉`;
@@ -543,22 +553,23 @@ async function onSkip() {
 async function onHint() {
   const g = game;
   if (!g || g.busy) return;
-  if (S().progress.coins < HINT_COST) {
+  const hintCost = hintCostFor(g.ref);
+  if (S().progress.coins < hintCost) {
     audio.play('invalid');
-    toast('Watch a short test ad to earn hint coins.', 2500);
+    toast('Watch a rewarded ad to get a free hint.', 2500);
     if (await showRewardedAd()) {
-      S().progress.coins += HINT_COST;
+      S().progress.coins += hintCost;
       updateHud();
     } else {
-      toast(`A hint costs ${HINT_COST} coins. Clear levels to earn more.`, 3500);
+      toast(`A hint costs ${hintCost} coins. The rewarded ad is unavailable right now.`, 3500);
       return;
     }
   }
-  spendCoins(S(), HINT_COST);
+  spendCoins(S(), hintCost);
   updateHud();
   const mv = await g.hintNow();
   if (!mv || mv.dead) {
-    S().progress.coins += HINT_COST; // refund: no hint was shown
+    S().progress.coins += hintCost; // refund: no hint was shown
     updateHud();
     toast(mv && mv.dead
       ? 'This position can’t be solved any more. Undo or restart to continue.'
