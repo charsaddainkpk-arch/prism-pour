@@ -32,6 +32,9 @@ jobs:
           sed -i \
             -e "s#ca-app-pub-7268263430622210/4343678769#ca-app-pub-3940256099942544/5224354917#g" \
             www/js/admob.js
+          sed -i \
+            -e "s#const IS_TEST_AD = false;#const IS_TEST_AD = true;#g" \
+            www/js/admob.js
 
       - name: Sync Capacitor Android project
         run: npx cap sync android
