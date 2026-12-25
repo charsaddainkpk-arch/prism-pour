@@ -19,16 +19,21 @@ function plugin() {
 let ready = false;
 let preparing = null;
 
+async function prepare(AdMob) {
+  preparing = AdMob.prepareRewardVideoAd({
+    adId: TEST_REWARDED_ID,
+    isTesting: true,
+  }).catch(() => null);
+  return preparing;
+}
+
 export async function initAds() {
   const AdMob = plugin();
   if (!AdMob) return false;
   try {
     await AdMob.initialize({ initializeForTesting: true });
     ready = true;
-    preparing = AdMob.prepareRewardVideoAd({
-      adId: TEST_REWARDED_ID,
-      isTesting: true,
-    }).catch(() => null);
+    await prepare(AdMob);
     return true;
   } catch (error) {
     console.warn('[prism-pour] AdMob unavailable', error);
@@ -38,21 +43,21 @@ export async function initAds() {
 
 export async function showRewardedAd() {
   const AdMob = plugin();
-  if (!AdMob || !ready) return false;
+  if (!AdMob) return false;
   try {
-    if (preparing) await preparing;
+    if (!ready && !await initAds()) return false;
+    if (preparing) {
+      const loaded = await preparing;
+      if (!loaded) await prepare(AdMob);
+    } else {
+      await prepare(AdMob);
+    }
     const reward = await AdMob.showRewardVideoAd();
     // Prepare the next ad after this one is consumed.
-    preparing = AdMob.prepareRewardVideoAd({
-      adId: TEST_REWARDED_ID,
-      isTesting: true,
-    }).catch(() => null);
+    prepare(AdMob);
     return Number(reward?.amount || 1) > 0;
   } catch (error) {
-    preparing = AdMob.prepareRewardVideoAd({
-      adId: TEST_REWARDED_ID,
-      isTesting: true,
-    }).catch(() => null);
+    prepare(AdMob);
     return false;
   }
 }
