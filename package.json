@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "postinstall": "node scripts/patch-admob-gradle.mjs",
     "test": "node www/tests/engine.test.mjs && node www/tests/progress.test.mjs",
     "cap:init": "cap init",
     "cap:add:android": "cap add android",
