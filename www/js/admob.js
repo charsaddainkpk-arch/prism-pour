@@ -1,5 +1,6 @@
 // Optional native AdMob bridge. The web/PWA build remains ad-free.
 const TEST_REWARDED_ID = 'ca-app-pub-3940256099942544/5224354917';
+const IS_TEST_AD = TEST_REWARDED_ID.startsWith('ca-app-pub-3940256099942544/');
 
 let registeredPlugin = null;
 
@@ -16,13 +17,21 @@ function plugin() {
   return registeredPlugin;
 }
 
+async function requestConsent(AdMob) {
+  let info = await AdMob.requestConsentInfo();
+  if (info.isConsentFormAvailable && info.status === 'REQUIRED') {
+    info = await AdMob.showConsentForm();
+  }
+  return info;
+}
+
 let ready = false;
 let preparing = null;
 
 async function prepare(AdMob) {
   preparing = AdMob.prepareRewardVideoAd({
     adId: TEST_REWARDED_ID,
-    isTesting: true,
+    isTesting: IS_TEST_AD,
   }).catch(() => null);
   return preparing;
 }
@@ -31,7 +40,9 @@ export async function initAds() {
   const AdMob = plugin();
   if (!AdMob) return false;
   try {
-    await AdMob.initialize({ initializeForTesting: true });
+    const consent = await requestConsent(AdMob);
+    if (!consent?.canRequestAds) return false;
+    await AdMob.initialize({ initializeForTesting: IS_TEST_AD });
     ready = true;
     await prepare(AdMob);
     return true;
